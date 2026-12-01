@@ -1,0 +1,32 @@
+name: CoWork'Space CI
+
+# ========================================
+# Workflow triggers
+# ========================================
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+# ========================================
+# Permissions
+# ========================================
+
+permissions:
+  contents: read
+
+# ========================================
+# Jobs
+# ========================================
+
+jobs:
+  backend-tests:
+    name: Backend Tests
+    uses: ./.github/workflows/backend-tests.yml

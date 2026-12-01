@@ -1,0 +1,96 @@
+name: Backend Tests
+
+# ========================================
+# Workflow trigger
+# ========================================
+
+on:
+  workflow_call:
+
+# ========================================
+# Permissions
+# ========================================
+
+permissions:
+  contents: read
+
+# ========================================
+# Jobs
+# ========================================
+
+jobs:
+  backend-tests:
+    name: Run backend tests
+    runs-on: ubuntu-24.04
+
+    # ------------------------------------
+    # PostgreSQL service
+    # ------------------------------------
+
+    services:
+      postgres:
+        image: postgres:18
+
+        env:
+          POSTGRES_DB: coworkspace_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_test
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d coworkspace_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # ------------------------------------
+    # Environment variables
+    # ------------------------------------
+
+    env:
+      SERVER_PORT: 8080
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: coworkspace_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres_test
+
+    # ------------------------------------
+    # Default working directory
+    # ------------------------------------
+
+    defaults:
+      run:
+        working-directory: backend
+
+    # ------------------------------------
+    # Steps
+    # ------------------------------------
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Make Maven Wrapper executable
+        run: chmod +x mvnw
+
+      - name: Run backend tests
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/target/surefire-reports/
+          retention-days: 7
