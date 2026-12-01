@@ -30,3 +30,7 @@ jobs:
   backend-tests:
     name: Backend Tests
     uses: ./.github/workflows/backend-tests.yml
+
+  frontend-tests:
+    name: Frontend Tests
+    uses: ./.github/workflows/frontend-tests.yml
