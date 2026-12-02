@@ -1,0 +1,25 @@
+# Build output
+target/
+
+# Environment variables
+.env
+.env.*
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+
+# Documentation
+README.md
+
+# Windows Maven Wrapper
+mvnw.cmd
